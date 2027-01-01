@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070415" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LAPKUT" />
+  <title>LAPKUT Secret Code</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100svh;
+      background: #050112;
+      color: #f8f6ff;
+      font-family: "Plus Jakarta Sans", "Noto Sans Bengali", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; }
+    .hidden { display: none !important; }
+
+    .lapkut-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(58% 36% at 22% 10%, rgba(235, 30, 255, .24) 0%, transparent 65%),
+        radial-gradient(50% 34% at 80% 16%, rgba(0, 194, 255, .20) 0%, transparent 66%),
+        radial-gradient(60% 38% at 50% 96%, rgba(124, 58, 237, .28) 0%, transparent 68%),
+        linear-gradient(180deg, #060116 0%, #09031f 48%, #050113 100%);
+    }
+
+    .app-wrap {
+      position: relative; z-index: 1; min-height: 100svh;
+      display: flex; align-items: flex-start; justify-content: center;
+    }
+    .shell {
+      position: relative; width: 100%; max-width: 430px; min-height: 100svh;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 640px) {
+      .app-wrap { align-items: center; padding: 20px 16px; }
+      .shell {
+        min-height: 820px; border-radius: 38px;
+        background: linear-gradient(180deg, rgba(10, 4, 28, .94), rgba(7, 3, 22, .97));
+        box-shadow: 0 28px 75px -18px #000, 0 0 42px -16px rgba(240, 40, 253, .5), 0 0 44px -16px rgba(0, 194, 255, .44);
+      }
+      .shell::before {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.75px;
+        background: linear-gradient(180deg, rgba(240, 40, 253, .92), rgba(139, 61, 255, .85) 38%, rgba(0, 194, 255, .92) 72%, rgba(240, 40, 253, .92));
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+      }
+    }
+
+    /* Neon Card */
+    .photo-card {
+      position: relative; border-radius: 18px;
+      background: linear-gradient(98deg, rgba(36, 9, 54, .92), rgba(12, 9, 44, .94) 52%, rgba(6, 20, 56, .92));
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .85), 0 0 22px -14px rgba(240, 40, 253, .52), 0 0 22px -14px rgba(0, 194, 255, .48);
+    }
+    .photo-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.65px;
+      background: linear-gradient(95deg, #f831ff, #9f39ff 44%, #00b8ff);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+    }
+
+    .photo-inner-field {
+      width: 100%; border-radius: 12px; border: 1px solid rgba(72, 118, 255, .48);
+      background: rgba(6, 5, 24, .62); padding: 10px 12px; outline: none; resize: none;
+      color: #fff; font-size: 14px; line-height: 1.45;
+    }
+    .photo-inner-field:focus { border-color: rgba(34, 211, 238, .85); box-shadow: 0 0 0 2px rgba(34, 211, 238, .2); }
+    .photo-inner-field::placeholder, input::placeholder { color: rgba(221, 214, 254, .58); font-style: italic; }
+
+    /* Header */
+    .header { position: relative; padding: 6px 0 12px; }
+    .gear-btn {
+      position: absolute; top: 4px; right: 0; width: 40px; height: 40px; border-radius: 999px;
+      border: 1.4px solid rgba(196, 181, 253, .45); background: rgba(16, 10, 44, .82);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: center; gap: 12px; padding-right: 26px; }
+    .brand-title { font-size: 32px; font-weight: 800; font-style: italic; letter-spacing: -.02em; line-height: 1; }
+    .brand-title span { color: #ff27e8; }
+    .brand-sub { font-size: 19px; font-weight: 700; font-style: italic; color: #fff; line-height: 1.15; }
+    .divider-line {
+      height: 1.5px; width: 100%; margin-top: 8px;
+      background: linear-gradient(90deg, transparent, #f831ff 35%, #a855f7 65%, transparent);
+    }
+    .tagline { text-align: center; font-size: 14px; font-style: italic; color: #ede9fe; padding-top: 8px; }
+
+    /* Tabs */
+    .tablist {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px;
+      border-radius: 999px; border: 1.25px solid rgba(168, 85, 247, .65); background: rgba(11, 6, 36, .94);
+    }
+    .tab-btn {
+      min-height: 40px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 6px; color: rgba(255, 255, 255, .85);
+    }
+    .tab-btn.active, .pill-active {
+      color: #fff;
+      background: linear-gradient(96deg, #ff1bf2, #c026d3 52%, #8b28ff);
+      box-shadow: 0 0 22px -4px rgba(255, 27, 242, .72), inset 0 1px 0 rgba(255, 255, 255, .35);
+    }
+
+    /* Fields & Buttons */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .field-card { padding: 12px 14px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .label { font-size: 14px; font-weight: 700; color: #fff; display: block; margin-bottom: 3px; }
+    .pw-input { width: 100%; background: transparent; border: 0; outline: none; color: #fff; font-size: 15px; }
+    .eye-btn {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px;
+      border: 1.2px solid rgba(147, 197, 253, .36); background: rgba(8, 8, 34, .85);
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+
+    .cta {
+      width: 100%; min-height: 50px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff;
+      background: linear-gradient(90deg, #ff21f0, #8c2eff 46%, #00c4ff);
+      box-shadow: 0 0 28px -4px rgba(255, 33, 240, .62), 0 0 28px -4px rgba(0, 196, 255, .58), inset 0 1.5px 1px rgba(255, 255, 255, .42);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .cta:disabled { opacity: .65; }
+    .cta:active:not(:disabled) { transform: scale(.98); }
+
+    .dashed-well {
+      border-radius: 14px; border: 1.5px dashed #00e5ff; background: rgba(6, 7, 30, .68);
+      padding: 12px; min-height: 62px; word-break: break-word; overflow-wrap: anywhere;
+      font-size: 20px; line-height: 1.65; text-align: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, .45);
+    }
+    .dashed-well.mono { font-family: ui-monospace, monospace; font-size: 12px; color: #67e8f9; text-align: left; }
+    .dashed-well.plain { font-size: 15px; color: #fff; }
+    .dashed-well.empty { font-size: 13px; color: rgba(221, 214, 254, .55); font-style: italic; display: flex; align-items: center; justify-content: center; }
+
+    .actions-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .actions-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .action-pill {
+      min-height: 36px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff;
+      border: 1.25px solid rgba(216, 70, 239, .68);
+      background: linear-gradient(135deg, rgba(20, 10, 48, .9), rgba(10, 14, 46, .9));
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .action-pill:disabled { opacity: .45; cursor: not-allowed; }
+    .check-dot {
+      width: 22px; height: 22px; border-radius: 999px; background: #22c55e; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0;
+    }
+
+    .security-card {
+      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(96deg, rgba(25, 16, 62, .94), rgba(44, 15, 76, .92));
+      border: 1.4px solid rgba(192, 38, 211, .62); font-size: 12px; line-height: 1.45; color: #ede9fe;
+    }
+    .success-banner {
+      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(95deg, rgba(58, 52, 20, .72), rgba(16, 20, 56, .92) 65%, rgba(28, 14, 58, .92));
+      border: 1.5px solid rgba(250, 204, 21, .68);
+    }
+    .error-banner {
+      border-radius: 16px; padding: 11px 14px; display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(95deg, rgba(96, 18, 42, .75), rgba(30, 10, 38, .92));
+      border: 1.5px solid rgba(251, 113, 133, .72); font-size: 13px; color: #ffe4e6;
+      animation: shake .4s ease;
+    }
+
+    /* Bottom nav */
+    .bottom-bar {
+      position: sticky; bottom: 8px; z-index: 20; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 24px;
+      background: linear-gradient(180deg, rgba(20, 14, 58, .95), rgba(12, 8, 42, .98));
+      border: 1.2px solid rgba(139, 92, 246, .55);
+      border-top-color: rgba(240, 40, 253, .65); border-right-color: rgba(0, 194, 255, .55);
+      box-shadow: 0 -6px 26px -12px rgba(192, 38, 211, .5), 0 12px 30px -14px rgba(0, 0, 0, .9);
+    }
+    .nav-btn {
+      min-height: 54px; border-radius: 20px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: rgba(237, 233, 254, .82);
+    }
+    .nav-btn.active {
+      color: #fff; font-weight: 700;
+      background: linear-gradient(160deg, #ff2af2, #b026ff 55%, #5b21b6);
+      box-shadow: 0 0 24px -4px rgba(255, 42, 242, .75), inset 0 1px 0 rgba(255, 255, 255, .38);
+    }
+
+    /* Overlays: Splash, Lock, Settings Modal, Toast */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: 18px; background: #060116;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(0, 0, 0, .74); backdrop-filter: blur(10px);
+    }
+    @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
+    .modal-box {
+      width: 100%; max-width: 430px; max-height: 88svh; overflow-y: auto; padding: 20px;
+      border-radius: 28px 28px 0 0; border: 1.5px solid rgba(192, 38, 211, .6);
+      background: linear-gradient(160deg, rgba(22, 12, 54, .96), rgba(10, 7, 32, .98));
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 28px; } }
+    .modal-hr { height: 1px; background: rgba(255, 255, 255, .1); margin: 16px 0; }
+    .opt-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opt-btn {
+      min-height: 52px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .04); font-size: 12px; font-weight: 700; color: #ddd6fe;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .opt-btn.active { border-color: #22d3ee; background: linear-gradient(135deg, rgba(240, 40, 253, .22), rgba(0, 194, 255, .22)); color: #fff; }
+    .logout-btn {
+      width: 100%; min-height: 46px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff;
+      border: 1px solid rgba(251, 113, 133, .6);
+      background: linear-gradient(90deg, rgba(225, 29, 72, .88), rgba(192, 38, 211, .84), rgba(219, 39, 119, .88));
+    }
+    .toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 60;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff;
+      border: 1px solid rgba(56, 189, 248, .55); background: rgba(14, 10, 42, .96);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .65); white-space: nowrap;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(5px); }
+      66% { transform: translateX(-3px); }
+      84% { transform: translateX(2px); }
+    }
+    @keyframes splashPulse { 0% { opacity: .6; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.45); } }
+    @keyframes splashBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .splash-ring { position: absolute; width: 140px; height: 140px; border-radius: 999px; border: 2px solid #ff27e8; animation: splashPulse 2s ease-out infinite; }
+    .splash-progress { width: 150px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 22px; }
+    .splash-progress > div { height: 100%; transform-origin: left; background: linear-gradient(90deg, #ff21f0, #00c4ff); animation: splashBar 1.6s ease forwards; }
+  </style>
+</head>
+<body>
+  <div class="lapkut-bg"></div>
+
+  <!-- Splash Screen -->
+  <div id="splash" class="overlay" style="cursor:pointer;">
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div style="position:relative;width:116px;height:116px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
+        <div class="splash-ring"></div>
+        <div id="splash-logo"></div>
+      </div>
+      <div class="brand-title" style="font-size:38px;">LAP<span>KUT</span></div>
+      <div class="brand-sub" style="font-size:21px;margin-top:2px;">Secret Code</div>
+      <div style="font-size:12px;color:#ddd6fe;margin-top:8px;">100% Offline · AES-256-GCM</div>
+      <div class="splash-progress"><div></div></div>
+    </div>
+  </div>
+
+  <!-- Entry Password Lock Screen -->
+  <div id="lock-screen" class="overlay hidden">
+    <div class="lapkut-bg"></div>
+    <div class="shell" style="justify-content:center;min-height:auto;max-width:410px;padding:32px 22px;">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px;">
+        <div id="lock-logo" style="margin-bottom:14px;"></div>
+        <div class="brand-title">LAP<span>KUT</span></div>
+        <div class="brand-sub">Secret Code</div>
+        <h2 id="lock-title" style="margin-top:18px;font-size:19px;"></h2>
+        <p id="lock-sub" style="margin-top:4px;font-size:12px;color:#c4b5fd;"></p>
+      </div>
+      <form id="lock-form" class="stack">
+        <div class="photo-card field-card">
+          <div class="row">
+            <span style="font-size:22px;">🔑</span>
+            <div style="flex:1;min-width:0;">
+              <label for="lock-input" class="label" id="lock-label"></label>
+              <input id="lock-input" class="pw-input" type="password" inputmode="numeric" autocomplete="off" />
+            </div>
+            <button type="button" id="lock-eye" class="eye-btn" aria-label="Show/Hide">🙈</button>
+          </div>
+        </div>
+        <div id="lock-error" class="error-banner hidden"></div>
+        <button type="submit" id="lock-btn" class="cta"></button>
+      </form>
+      <p id="lock-note" style="margin-top:18px;text-align:center;font-size:11px;color:rgba(221,214,254,.65);"></p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-app" class="app-wrap hidden">
+    <div class="shell">
+      <div>
+        <header class="header">
+          <button type="button" id="open-settings" class="gear-btn" aria-label="Settings">⚙️</button>
+          <div class="brand-row">
+            <div id="header-logo"></div>
+            <div>
+              <div class="brand-title">LAP<span>KUT</span></div>
+              <div class="brand-sub">Secret Code</div>
+            </div>
+          </div>
+          <div class="divider-line"></div>
+          <p class="tagline" id="tagline"></p>
+        </header>
+
+        <div id="home-tabs" class="tablist">
+          <button type="button" id="tab-encode" class="tab-btn active"></button>
+          <button type="button" id="tab-decode" class="tab-btn"></button>
+        </div>
+
+        <main id="content"></main>
+      </div>
+
+      <nav class="bottom-bar">
+        <button type="button" data-nav="home" class="nav-btn active"><span>🏠</span><span id="nav-home"></span></button>
+        <button type="button" data-nav="history" class="nav-btn"><span>🕒</span><span id="nav-history"></span></button>
+        <button type="button" data-nav="favorites" class="nav-btn"><span>⭐</span><span id="nav-favorites"></span></button>
+        <button type="button" data-nav="about" class="nav-btn"><span>ℹ️</span><span id="nav-about"></span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <h3 style="font-size:18px;font-weight:800;">Settings</h3>
+          <p style="font-size:11px;color:#c4b5fd;">Offline encryption preferences</p>
+        </div>
+        <button type="button" id="close-settings" class="eye-btn">✕</button>
+      </div>
+
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Secret Code Format</div>
+      <div class="opt-grid-2">
+        <button type="button" data-fmt="emoji" class="opt-btn"><span>Emoji Code</span><span>❤️ 🌹 ✨ 🔐</span></button>
+        <button type="button" data-fmt="base64" class="opt-btn"><span>Base64 Text</span><span style="font-family:monospace;">AQFC...</span></button>
+      </div>
+
+      <div class="modal-hr"></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">PBKDF2 Key Strength</div>
+      <div class="opt-grid-3">
+        <button type="button" data-preset="1" class="opt-btn"><span>Standard</span><span>100k</span></button>
+        <button type="button" data-preset="2" class="opt-btn"><span>Strong</span><span>200k</span></button>
+        <button type="button" data-preset="3" class="opt-btn"><span>Maximum</span><span>310k</span></button>
+      </div>
+
+      <div class="modal-hr"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;">Add LAPKUT# Prefix</div>
+          <div style="font-size:11px;color:#c4b5fd;">Decoder accepts both with or without prefix.</div>
+        </div>
+        <button type="button" id="toggle-prefix" class="opt-btn" style="min-width:68px;min-height:36px;border-radius:999px;"></button>
+      </div>
+
+      <div class="modal-hr"></div>
+      <button type="button" id="replay-splash" class="action-pill" style="width:100%;min-height:44px;margin-bottom:14px;">▶️ Preview Splash Screen</button>
+
+      <div class="photo-card" style="padding:14px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;" id="logout-title"></div>
+        <div style="font-size:11px;color:#c4b5fd;margin-bottom:10px;" id="logout-desc"></div>
+        <button type="button" id="logout-btn" class="logout-btn"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      // ===== SVG Brand Emblem (Zero external files required) =====
+      const LOGO_SVG = (size) => `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 14px rgba(240,40,253,.65))">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="120" y2="120"><stop stop-color="#ff21f0"/><stop offset=".5" stop-color="#8b28ff"/><stop offset="1" stop-color="#00c4ff"/></linearGradient>
+            <linearGradient id="lg2" x1="40" y1="8" x2="80" y2="30"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+          </defs>
+          <ellipse cx="60" cy="64" rx="52" ry="22" stroke="#00c4ff" stroke-width="4" transform="rotate(-24 60 64)"/>
+          <ellipse cx="60" cy="64" rx="52" ry="22" stroke="#ff21f0" stroke-width="4" transform="rotate(24 60 64)"/>
+          <path d="M60 22 L92 34 V61 C92 80 78 95 60 102 C42 95 28 80 28 61 V34 Z" fill="rgba(18,10,48,.94)" stroke="url(#lg1)" stroke-width="5"/>
+          <path d="M44 26 L49 12 L60 21 L71 12 L76 26 Z" fill="url(#lg2)" stroke="#fef08a" stroke-width="1.5"/>
+          <rect x="46" y="57" width="28" height="23" rx="6" fill="#fff"/>
+          <path d="M51 57 V50 A9 9 0 0 1 69 50 V57" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="67" r="3" fill="#3b0764"/><rect x="58.6" y="68" width="2.8" height="6" rx="1.4" fill="#3b0764"/>
+        </svg>`;
+      document.getElementById('splash-logo').innerHTML = LOGO_SVG(92);
+      document.getElementById('lock-logo').innerHTML = LOGO_SVG(88);
+      document.getElementById('header-logo').innerHTML = LOGO_SVG(62);
+
+      // ===== 100% Offline AES-256-GCM + PBKDF2 + Lossless 64-Emoji Crypto =====
+      const PASSCODE_HASH = 'fc602177dba899aa9efce6595bbb068c373e776b2dc1fb1a7da19fb7c10e5490';
+      const PRESETS = { 1: 100000, 2: 200000, 3: 310000 };
+      const CODE_PREFIX = 'LAPKUT#';
+      const EMOJI_ALPHABET = [
+        '💖','💗','💓','💞','💕','💘','💝','💜','💙','💛','💚','🧡','💟','💌','💋','❤️',
+        '🌹','🌷','🌸','🌺','🌻','🌼','💐','😘','🥰','😍','😊','🤗','😇','🤩','🎀','🎁',
+        '✨','💎','👑','💍','🌟','⭐','💫','🌙','🌈','🦋','🔮','🎆','🎇','🎉','🎊','🎈',
+        '🔐','🔒','🔓','🔑','🎵','🎶','🕊️','🦢','🍀','🍒','🍓','🍫','🧁','🥂','🔥','⚡'
+      ];
+      const stripVS = (s) => s.replace(/[\uFE0E\uFE0F]/g, '');
+      const EMOJI_MAP = new Map(EMOJI_ALPHABET.map((e, i) => [stripVS(e), i]));
+      const enc = new TextEncoder();
+      const dec = new TextDecoder('utf-8', { fatal: true });
+
+      function normDigits(s) {
+        const bn = '০১২৩৪৫৬৭৮৯', hi = '०१२३४५६७८९';
+        let out = '';
+        for (const ch of s.trim()) {
+          const bi = bn.indexOf(ch); if (bi !== -1) { out += bi; continue; }
+          const di = hi.indexOf(ch); if (di !== -1) { out += di; continue; }
+          out += ch;
+        }
+        return out;
+      }
+      async function sha256Hex(v) {
+        const buf = await crypto.subtle.digest('SHA-256', enc.encode(v));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      function encodeBytesToEmoji(bytes) {
+        const out = []; let buf = 0, bits = 0;
+        for (const b of bytes) {
+          buf = (buf << 8) | b; bits += 8;
+          while (bits >= 6) { bits -= 6; out.push(EMOJI_ALPHABET[(buf >> bits) & 63]); }
+        }
+        if (bits > 0) out.push(EMOJI_ALPHABET[(buf << (6 - bits)) & 63]);
+        return out.join(' ');
+      }
+      function decodeEmojiToBytes(raw) {
+        let c = raw.trim();
+        if (c.toUpperCase().startsWith(CODE_PREFIX)) c = c.slice(CODE_PREFIX.length);
+        c = stripVS(c.replace(/\s+/g, ''));
+        const toks = Array.from(c);
+        if (!toks.length) throw new Error('Wrong Password! Unable to Decode.');
+        const bytes = new Uint8Array(Math.floor((toks.length * 6) / 8));
+        let buf = 0, bits = 0, idx = 0;
+        for (const tk of toks) {
+          const v = EMOJI_MAP.get(tk);
+          if (v === undefined) throw new Error('Wrong Password! Unable to Decode.');
+          buf = (buf << 6) | v; bits += 6;
+          if (bits >= 8) { bits -= 8; bytes[idx++] = (buf >> bits) & 255; }
+        }
+        if (bits > 0 && (buf & ((1 << bits) - 1)) !== 0) throw new Error('Wrong Password! Unable to Decode.');
+        return bytes;
+      }
+      function isEmojiCode(raw) {
+        let c = raw.trim();
+        if (c.toUpperCase().startsWith(CODE_PREFIX)) c = c.slice(CODE_PREFIX.length);
+        c = stripVS(c.replace(/\s+/g, ''));
+        return !!c && EMOJI_MAP.has(Array.from(c)[0]);
+      }
+      function bytesToB64(bytes) {
+        let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+        return btoa(s);
+      }
+      function b64ToBytes(raw) {
+        let c = raw.trim().replace(/\s+/g, '');
+        if (c.toUpperCase().startsWith(CODE_PREFIX)) c = c.slice(CODE_PREFIX.length);
+        c = c.replace(/-/g, '+').replace(/_/g, '/');
+        const rem = c.length % 4;
+        if (rem === 2) c += '=='; else if (rem === 3) c += '=';
+        else if (rem === 1) throw new Error('Wrong Password! Unable to Decode.');
+        const bin = atob(c);
+        return Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      }
+      async function deriveKey(pw, salt, iterations, usage) {
+        const km = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+          km, { name: 'AES-GCM', length: 256 }, false, usage
+        );
+      }
+      async function encryptMsg(msg, pw, preset, format, withPrefix) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(pw, salt, PRESETS[preset], ['encrypt']);
+        const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, enc.encode(msg)));
+        const payload = new Uint8Array(30 + cipher.length);
+        payload[0] = 1; payload[1] = preset; payload.set(salt, 2); payload.set(iv, 18); payload.set(cipher, 30);
+        const raw = format === 'emoji' ? encodeBytesToEmoji(payload) : bytesToB64(payload);
+        return withPrefix ? (format === 'emoji' ? `${CODE_PREFIX} ${raw}` : `${CODE_PREFIX}${raw}`) : raw;
+      }
+      async function decryptMsg(code, pw) {
+        const payload = isEmojiCode(code) ? decodeEmojiToBytes(code) : b64ToBytes(code);
+        if (payload.length < 46 || payload[0] !== 1 || !PRESETS[payload[1]]) {
+          throw new Error('Wrong Password! Unable to Decode.');
+        }
+        const key = await deriveKey(pw, payload.subarray(2, 18), PRESETS[payload[1]], ['decrypt']);
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: payload.subarray(18, 30), tagLength: 128 },
+          key, payload.subarray(30)
+        );
+        return dec.decode(plain);
+      }
+
+      // ===== Translations (BN / HI / EN) =====
+      const I18N = {
+        en: {
+          tagline:'Keep Your Message Safe 💜', tabEncode:'Encode Message', tabDecode:'Decode Message',
+          pw:'Password', pwPh:'Enter your password...', secret:'Secret Text', secretPh:'Type your secret message...',
+          gen:'Generate Code', genBusy:'Encrypting...', outEnc:'Your Secret Code:', copy:'Copy', share:'Share', save:'Save', clear:'Clear',
+          sec:'This code is secure. Only with the correct password can it be decoded.',
+          paste:'Paste Your Code', pastePh:'Enter or paste code here...', decBtn:'Decode Message', decBusy:'Decoding...',
+          outDec:'Decrypted Message:', decPh:'Your revealed message will appear here...',
+          okT:'Success!', okB:'Your message has been revealed.', wrong:'Wrong Password! Unable to Decode.',
+          home:'Home', history:'History', fav:'Favorites', about:'About',
+          emptyH:'No saved codes yet.', emptyF:'Tap ★ on any item in History to keep it here.',
+          aboutSub:'100% Offline AES-256-GCM + Emoji Encoding',
+          aboutBody:'Every message is encrypted locally with AES-256-GCM, PBKDF2-SHA256, random salt & IV—then converted losslessly into unique emojis or Base64. No servers or internet required.',
+          langHead:'Select Language', lockTitle:'App Locked', lockSub:'Enter your password to access LAPKUT Secret Code',
+          lockLbl:'Entry Password', lockPh:'Enter password...', lockBtn:'Unlock App', lockWrong:'Wrong password! Please try again.',
+          lockNote:'Protected offline · Password required every time',
+          logoutT:'Log Out', logoutD:'Lock the app now. You will need your entry password next time.', logoutB:'Log Out',
+          copied:'Copied to clipboard!', saved:'Saved to History!', cleared:'Cleared fields.', errPw:'Enter password first.', errMsg:'Enter a secret message.', errCode:'Paste an encrypted code.'
+        },
+        bn: {
+          tagline:'আপনার মেসেজ নিরাপদ রাখুন 💜', tabEncode:'মেসেজ এনকোড', tabDecode:'মেসেজ ডিকোড',
+          pw:'পাসওয়ার্ড', pwPh:'আপনার পাসওয়ার্ড লিখুন...', secret:'গোপন মেসেজ', secretPh:'আপনার গোপন মেসেজ লিখুন...',
+          gen:'কোড তৈরি করুন', genBusy:'এনক্রিপ্ট হচ্ছে...', outEnc:'আপনার গোপন কোড:', copy:'কপি', share:'শেয়ার', save:'সেভ', clear:'মুছুন',
+          sec:'এই কোডটি সম্পূর্ণ নিরাপদ। শুধুমাত্র সঠিক পাসওয়ার্ড দিয়েই এটি খোলা যাবে।',
+          paste:'আপনার কোড পেস্ট করুন', pastePh:'এখানে কোড লিখুন বা পেস্ট করুন...', decBtn:'মেসেজ ডিকোড করুন', decBusy:'ডিকোড হচ্ছে...',
+          outDec:'আসল মেসেজ:', decPh:'আপনার আসল মেসেজ এখানে দেখা যাবে...',
+          okT:'সফল!', okB:'আপনার গোপন মেসেজটি খোলা হয়েছে।', wrong:'Wrong Password! Unable to Decode.',
+          home:'হোম', history:'হিস্ট্রি', fav:'পছন্দ', about:'সম্পর্কে',
+          emptyH:'এখনো কোনো সেভ করা কোড নেই।', emptyF:'হিস্ট্রিতে ★ ট্যাপ করে এখানে রাখুন।',
+          aboutSub:'১০০% অফলাইন AES-256-GCM + ইমোজি এনকোডিং',
+          aboutBody:'প্রতিটি গোপন মেসেজ আপনার ডিভাইসেই AES-256-GCM, PBKDF2-SHA256, র‍্যান্ডম সল্ট ও IV দিয়ে এনক্রিপ্ট হয় এবং ইউনিক ইমোজিতে (বা Base64-এ) রূপান্তরিত হয়। কোনো সার্ভার বা ইন্টারনেট লাগে না।',
+          langHead:'ভাষা নির্বাচন করুন', lockTitle:'অ্যাপ লক করা আছে', lockSub:'LAPKUT Secret Code-এ ঢুকতে পাসওয়ার্ড দিন',
+          lockLbl:'প্রবেশ পাসওয়ার্ড', lockPh:'পাসওয়ার্ড লিখুন...', lockBtn:'আনলক করুন', lockWrong:'ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।',
+          lockNote:'অফলাইনে সুরক্ষিত · প্রতিবার ঢুকতে পাসওয়ার্ড লাগবে',
+          logoutT:'লগ আউট', logoutD:'এখনই অ্যাপটি লক করুন। আবার ঢুকতে পাসওয়ার্ড দিতে হবে।', logoutB:'লগ আউট',
+          copied:'ক্লিপবোর্ডে কপি করা হয়েছে!', saved:'হিস্ট্রিতে সেভ হয়েছে!', cleared:'সব ঘর পরিষ্কার করা হয়েছে।', errPw:'প্রথমে পাসওয়ার্ড লিখুন।', errMsg:'গোপন মেসেজ লিখুন।', errCode:'এনক্রিপ্টেড কোড পেস্ট করুন।'
+        },
+        hi: {
+          tagline:'अपना संदेश सुरक्षित रखें 💜', tabEncode:'मैसेज एनकोड', tabDecode:'मैसेज डिकोड',
+          pw:'पासवर्ड', pwPh:'अपना पासवर्ड दर्ज करें...', secret:'सीक्रेट टेक्स्ट', secretPh:'अपना गुप्त संदेश लिखें...',
+          gen:'कोड बनाएं', genBusy:'एन्क्रिप्ट हो रहा है...', outEnc:'आपका सीक्रेट कोड:', copy:'कॉपी', share:'शेयर', save:'सेव', clear:'साफ़ करें',
+          sec:'यह कोड पूरी तरह सुरक्षित है। केवल सही पासवर्ड से ही इसे डिकोड किया जा सकता है।',
+          paste:'अपना कोड पेस्ट करें', pastePh:'यहाँ कोड लिखें या पेस्ट करें...', decBtn:'मैसेज डिकोड करें', decBusy:'डिकोड हो रहा है...',
+          outDec:'डिक्रिप्ट किया गया संदेश:', decPh:'आपका असली संदेश यहाँ दिखाई देगा...',
+          okT:'सफलता!', okB:'आपका गुप्त संदेश खुल गया है।', wrong:'Wrong Password! Unable to Decode.',
+          home:'होम', history:'हिस्ट्री', fav:'पसंदीदा', about:'जानकारी',
+          emptyH:'अभी कोई सेव कोड नहीं है।', emptyF:'हिस्ट्री में ★ दबाकर यहाँ रखें।',
+          aboutSub:'100% ऑफ़लाइन AES-256-GCM + इमोजी एन्कोडिंग',
+          aboutBody:'हर संदेश आपके डिवाइस पर ही AES-256-GCM, PBKDF2-SHA256, रैंडम सॉल्ट और IV से एन्क्रिप्ट होता है और यूनिक इमोजी या Base64 में बदलता है। कोई सर्वर या इंटरनेट नहीं चाहिए।',
+          langHead:'भाषा चुनें', lockTitle:'ऐप लॉक है', lockSub:'LAPKUT Secret Code खोलने के लिए पासवर्ड दर्ज करें',
+          lockLbl:'एंट्री पासवर्ड', lockPh:'पासवर्ड दर्ज करें...', lockBtn:'अनलॉक करें', lockWrong:'गलत पासवर्ड! कृपया फिर से प्रयास करें।',
+          lockNote:'ऑफ़लाइन सुरक्षित · हर बार पासवर्ड जरूरी',
+          logoutT:'लॉग आउट', logoutD:'ऐप को अभी लॉक करें। अगली बार पासवर्ड लगेगा।', logoutB:'लॉग आउट',
+          copied:'क्लिपबोर्ड पर कॉपी हो गया!', saved:'हिस्ट्री में सेव हुआ!', cleared:'सभी फ़ील्ड साफ़ किए गए।', errPw:'पहले पासवर्ड दर्ज करें।', errMsg:'गुप्त संदेश लिखें।', errCode:'एन्क्रिप्टेड कोड पेस्ट करें।'
+        }
+      };
+
+      // ===== State (localStorage) =====
+      const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+      const state = {
+        lang: ['en','bn','hi'].includes(lsGet('lapkut_lang','bn')) ? lsGet('lapkut_lang','bn') : 'bn',
+        preset: Number(lsGet('lapkut_preset','1')) || 1,
+        format: lsGet('lapkut_fmt','emoji') === 'base64' ? 'base64' : 'emoji',
+        prefix: lsGet('lapkut_prefix','false') === 'true',
+        saved: (() => { try { return JSON.parse(lsGet('lapkut_saved','[]')) || []; } catch { return []; } })(),
+        unlocked: false, nav: 'home', tab: 'encode',
+        encPw: '', encMsg: '', encOut: '', encOutFmt: 'emoji', encErr: '', encShow: false,
+        decPw: '', decIn: '', decOut: '', decOk: false, decErr: '', decShow: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      let toastTimer;
+      function toast(msg) {
+        const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+      }
+      async function copyText(txt) {
+        try { await navigator.clipboard.writeText(txt); }
+        catch {
+          const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        toast(I18N[state.lang].copied);
+      }
+      async function shareText(txt) {
+        if (navigator.share) { try { await navigator.share({ title: 'LAPKUT Secret Code', text: txt }); return; } catch {} }
+        copyText(txt);
+      }
+      function saveItem(kind, text, format) {
+        state.saved.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2,6), kind, text, format, createdAt: Date.now(), fav: false });
+        if (state.saved.length > 60) state.saved.length = 60;
+        lsSet('lapkut_saved', JSON.stringify(state.saved));
+        toast(I18N[state.lang].saved);
+      }
+
+      // ===== Render Lock Screen =====
+      function renderLock() {
+        const t = I18N[state.lang];
+        $('lock-title').textContent = t.lockTitle;
+        $('lock-sub').textContent = t.lockSub;
+        $('lock-label').textContent = t.lockLbl;
+        $('lock-input').placeholder = t.lockPh;
+        $('lock-btn').textContent = '🔒 ' + t.lockBtn + ' →';
+        $('lock-note').textContent = t.lockNote;
+      }
+      $('lock-eye').onclick = () => {
+        const inp = $('lock-input'); const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password'; $('lock-eye').textContent = show ? '👁️' : '🙈';
+      };
+      $('lock-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const t = I18N[state.lang], val = normDigits($('lock-input').value);
+        if (!val || (await sha256Hex(val)) !== PASSCODE_HASH) {
+          const err = $('lock-error'); err.textContent = '⚠️ ' + t.lockWrong; err.classList.remove('hidden');
+          $('lock-input').value = ''; return;
+        }
+        $('lock-error').classList.add('hidden'); $('lock-input').value = '';
+        state.unlocked = true; $('lock-screen').classList.add('hidden'); $('main-app').classList.remove('hidden'); render();
+      };
+
+      // ===== Splash =====
+      let splashTimer;
+      function showSplash() {
+        clearTimeout(splashTimer);
+        $('splash').classList.remove('hidden'); $('main-app').classList.add('hidden'); $('lock-screen').classList.add('hidden');
+        splashTimer = setTimeout(closeSplash, 1750);
+      }
+      function closeSplash() {
+        clearTimeout(splashTimer); $('splash').classList.add('hidden');
+        if (state.unlocked) { $('main-app').classList.remove('hidden'); render(); }
+        else { renderLock(); $('lock-screen').classList.remove('hidden'); }
+      }
+      $('splash').onclick = closeSplash;
+
+      // ===== Main Render =====
+      function render() {
+        const t = I18N[state.lang];
+        $('tagline').textContent = t.tagline;
+        $('tab-encode').textContent = '🔒 ' + t.tabEncode;
+        $('tab-decode').textContent = '🔓 ' + t.tabDecode;
+        $('tab-encode').classList.toggle('active', state.tab === 'encode');
+        $('tab-decode').classList.toggle('active', state.tab === 'decode');
+        $('home-tabs').classList.toggle('hidden', state.nav !== 'home');
+        $('nav-home').textContent = t.home; $('nav-history').textContent = t.history;
+        $('nav-favorites').textContent = t.fav; $('nav-about').textContent = t.about;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === state.nav));
+        $('logout-title').textContent = t.logoutT; $('logout-desc').textContent = t.logoutD; $('logout-btn').textContent = '🚪 ' + t.logoutB;
+        document.querySelectorAll('[data-fmt]').forEach(b => b.classList.toggle('active', b.dataset.fmt === state.format));
+        document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', Number(b.dataset.preset) === state.preset));
+        $('toggle-prefix').textContent = state.prefix ? 'ON' : 'OFF';
+        $('toggle-prefix').classList.toggle('active', state.prefix);
+
+        const root = $('content');
+        if (state.nav === 'home' && state.tab === 'encode') {
+          root.innerHTML = `
+            <div class="stack">
+              <div class="photo-card field-card">
+                <div class="row">
+                  <span style="font-size:24px;">🔑</span>
+                  <div style="flex:1;min-width:0;">
+                    <label class="label">${t.pw}</label>
+                    <input id="enc-pw" class="pw-input" type="${state.encShow?'text':'password'}" placeholder="${t.pwPh}" value="${esc(state.encPw)}" />
+                  </div>
+                  <button type="button" id="enc-eye" class="eye-btn">${state.encShow?'👁️':'🙈'}</button>
+                </div>
+              </div>
+              <div class="photo-card field-card">
+                <label class="label">💬 ${t.secret}</label>
+                <textarea id="enc-msg" rows="2" class="photo-inner-field" placeholder="${t.secretPh}">${esc(state.encMsg)}</textarea>
+              </div>
+              <button type="button" id="enc-go" class="cta">⚡ ${t.gen} →</button>
+              ${state.encErr ? `<div class="error-banner">⚠️ ${esc(state.encErr)}</div>` : ''}
+              <div class="photo-card field-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;"><span class="check-dot">✓</span>${t.outEnc}</div>
+                  <button type="button" id="enc-clear" class="action-pill" style="padding:0 10px;min-height:28px;font-size:11px;">🧹 ${t.clear}</button>
+                </div>
+                <div class="dashed-well ${state.encOut ? (state.encOutFmt==='base64'?'mono':'') : 'empty'}">${state.encOut ? esc(state.encOut) : '❤️ 🌹 ✨ 🔐 ...'}</div>
+                <div class="actions-3">
+                  <button type="button" id="enc-copy" class="action-pill" ${state.encOut?'':'disabled'}>📋 ${t.copy}</button>
+                  <button type="button" id="enc-share" class="action-pill" ${state.encOut?'':'disabled'}>🔗 ${t.share}</button>
+                  <button type="button" id="enc-save" class="action-pill" ${state.encOut?'':'disabled'}>💾 ${t.save}</button>
+                </div>
+              </div>
+              <div class="security-card"><span style="font-size:20px;">🛡️</span><span>${t.sec}</span></div>
+            </div>`;
+          $('enc-pw').oninput = (e) => state.encPw = e.target.value;
+          $('enc-msg').oninput = (e) => state.encMsg = e.target.value;
+          $('enc-eye').onclick = () => { state.encShow = !state.encShow; render(); };
+          $('enc-go').onclick = async () => {
+            if (!state.encPw) { state.encErr = t.errPw; render(); return; }
+            if (!state.encMsg) { state.encErr = t.errMsg; render(); return; }
+            state.encErr = ''; $('enc-go').disabled = true; $('enc-go').textContent = '⏳ ' + t.genBusy;
+            try { state.encOut = await encryptMsg(state.encMsg, state.encPw, state.preset, state.format, state.prefix); state.encOutFmt = state.format; }
+            catch { state.encErr = 'Encryption failed.'; }
+            render();
+          };
+          $('enc-copy').onclick = () => copyText(state.encOut);
+          $('enc-share').onclick = () => shareText(state.encOut);
+          $('enc-save').onclick = () => saveItem('encoded', state.encOut, state.encOutFmt);
+          $('enc-clear').onclick = () => { state.encPw = state.encMsg = state.encOut = state.encErr = ''; toast(t.cleared); render(); };
+        } else if (state.nav === 'home' && state.tab === 'decode') {
+          root.innerHTML = `
+            <div class="stack">
+              <div class="photo-card field-card">
+                <div class="row">
+                  <span style="font-size:24px;">🔑</span>
+                  <div style="flex:1;min-width:0;">
+                    <label class="label">${t.pw}</label>
+                    <input id="dec-pw" class="pw-input" type="${state.decShow?'text':'password'}" placeholder="${t.pwPh}" value="${esc(state.decPw)}" />
+                  </div>
+                  <button type="button" id="dec-eye" class="eye-btn">${state.decShow?'👁️':'🙈'}</button>
+                </div>
+              </div>
+              <div class="photo-card field-card">
+                <label class="label">🔐 ${t.paste}</label>
+                <textarea id="dec-in" rows="2" class="photo-inner-field" placeholder="${t.pastePh}">${esc(state.decIn)}</textarea>
+              </div>
+              <button type="button" id="dec-go" class="cta">🔓 ${t.decBtn} →</button>
+              <div class="photo-card field-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;"><span class="check-dot">✓</span>${t.outDec}</div>
+                  <button type="button" id="dec-clear" class="action-pill" style="padding:0 10px;min-height:28px;font-size:11px;">🧹 ${t.clear}</button>
+                </div>
+                <div class="dashed-well ${state.decOut ? 'plain' : 'empty'}">${state.decOut ? esc(state.decOut) : esc(t.decPh)}</div>
+                <div class="actions-3">
+                  <button type="button" id="dec-copy" class="action-pill" ${state.decOut?'':'disabled'}>📋 ${t.copy}</button>
+                  <button type="button" id="dec-share" class="action-pill" ${state.decOut?'':'disabled'}>🔗 ${t.share}</button>
+                  <button type="button" id="dec-save" class="action-pill" ${state.decOut?'':'disabled'}>💾 ${t.save}</button>
+                </div>
+              </div>
+              ${state.decOk ? `<div class="success-banner"><span class="check-dot">✓</span><div style="flex:1;"><strong>${t.okT}</strong><div style="font-size:12px;color:#fef9c3;">${t.okB}</div></div><span style="font-size:22px;">🎉</span></div>` : ''}
+              ${state.decErr ? `<div class="error-banner">⚠️ <strong>${esc(state.decErr)}</strong></div>` : ''}
+            </div>`;
+          $('dec-pw').oninput = (e) => state.decPw = e.target.value;
+          $('dec-in').oninput = (e) => state.decIn = e.target.value;
+          $('dec-eye').onclick = () => { state.decShow = !state.decShow; render(); };
+          $('dec-go').onclick = async () => {
+            if (!state.decPw) { state.decErr = t.errPw; state.decOk = false; render(); return; }
+            if (!state.decIn.trim()) { state.decErr = t.errCode; state.decOk = false; render(); return; }
+            state.decErr = ''; state.decOk = false; $('dec-go').disabled = true; $('dec-go').textContent = '⏳ ' + t.decBusy;
+            try { state.decOut = await decryptMsg(state.decIn, state.decPw); state.decOk = true; }
+            catch { state.decOut = ''; state.decErr = t.wrong; }
+            render();
+          };
+          $('dec-copy').onclick = () => copyText(state.decOut);
+          $('dec-share').onclick = () => shareText(state.decOut);
+          $('dec-save').onclick = () => saveItem('decoded', state.decOut, 'text');
+          $('dec-clear').onclick = () => { state.decPw = state.decIn = state.decOut = state.decErr = ''; state.decOk = false; toast(t.cleared); render(); };
+        } else if (state.nav === 'history' || state.nav === 'favorites') {
+          const list = state.nav === 'favorites' ? state.saved.filter(x => x.fav) : state.saved;
+          root.innerHTML = `<div class="stack">${
+            !list.length ? `<div class="photo-card field-card" style="text-align:center;color:#c4b5fd;font-size:13px;padding:28px;">${state.nav==='favorites'?t.emptyF:t.emptyH}</div>`
+            : list.map(item => `
+              <div class="photo-card field-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;">
+                  <strong>${item.kind==='encoded'?'🔒 Secret Code':'🔓 Decoded Note'}</strong>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" data-fav="${item.id}" style="font-size:16px;">${item.fav?'⭐':'☆'}</button>
+                    <button type="button" data-del="${item.id}" style="font-size:15px;">🗑️</button>
+                  </div>
+                </div>
+                <div class="dashed-well ${item.format==='base64'?'mono':item.format==='text'?'plain':''}" style="min-height:auto;font-size:${item.format==='emoji'?'17px':'13px'};">${esc(item.text)}</div>
+                <div class="${item.kind==='encoded'?'actions-2':'actions-3'}" style="grid-template-columns:${item.kind==='encoded'?'1fr 1fr':'1fr'};">
+                  <button type="button" data-cp="${item.id}" class="action-pill">📋 ${t.copy}</button>
+                  ${item.kind==='encoded'?`<button type="button" data-use="${item.id}" class="action-pill">🔓 ${t.tabDecode}</button>`:''}
+                </div>
+              </div>`).join('')
+          }</div>`;
+          root.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => {
+            const it = state.saved.find(x => x.id === b.dataset.fav); if (it) it.fav = !it.fav;
+            lsSet('lapkut_saved', JSON.stringify(state.saved)); render();
+          });
+          root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+            state.saved = state.saved.filter(x => x.id !== b.dataset.del);
+            lsSet('lapkut_saved', JSON.stringify(state.saved)); render();
+          });
+          root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => {
+            const it = state.saved.find(x => x.id === b.dataset.cp); if (it) copyText(it.text);
+          });
+          root.querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+            const it = state.saved.find(x => x.id === b.dataset.use);
+            if (it) { state.decIn = it.text; state.nav = 'home'; state.tab = 'decode'; render(); }
+          });
+        } else {
+          root.innerHTML = `
+            <div class="stack">
+              <div class="photo-card field-card">
+                <div style="font-size:16px;font-weight:800;">LAPKUT Secret Code</div>
+                <div style="font-size:12px;color:#c4b5fd;margin:2px 0 8px;">${t.aboutSub}</div>
+                <p style="font-size:12px;line-height:1.55;color:#ede9fe;">${t.aboutBody}</p>
+              </div>
+              <div class="photo-card field-card">
+                <div class="label" style="margin-bottom:8px;">🌐 ${t.langHead}</div>
+                <div class="opt-grid-3">
+                  <button type="button" data-lang="bn" class="action-pill ${state.lang==='bn'?'pill-active':''}">বাংলা</button>
+                  <button type="button" data-lang="hi" class="action-pill ${state.lang==='hi'?'pill-active':''}">हिन्दी</button>
+                  <button type="button" data-lang="en" class="action-pill ${state.lang==='en'?'pill-active':''}">English</button>
+                </div>
+              </div>
+            </div>`;
+          root.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+            state.lang = b.dataset.lang; lsSet('lapkut_lang', state.lang); render();
+          });
+        }
+      }
+
+      // ===== Global Controls =====
+      $('tab-encode').onclick = () => { state.tab = 'encode'; render(); };
+      $('tab-decode').onclick = () => { state.tab = 'decode'; render(); };
+      document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.nav = b.dataset.nav; render(); });
+      $('open-settings').onclick = () => $('settings-modal').classList.remove('hidden');
+      $('close-settings').onclick = () => $('settings-modal').classList.add('hidden');
+      $('settings-modal').onclick = (e) => { if (e.target === $('settings-modal')) $('settings-modal').classList.add('hidden'); };
+      document.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { state.format = b.dataset.fmt; lsSet('lapkut_fmt', state.format); render(); });
+      document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { state.preset = Number(b.dataset.preset); lsSet('lapkut_preset', String(state.preset)); render(); });
+      $('toggle-prefix').onclick = () => { state.prefix = !state.prefix; lsSet('lapkut_prefix', String(state.prefix)); render(); };
+      $('replay-splash').onclick = () => { $('settings-modal').classList.add('hidden'); showSplash(); };
+      $('logout-btn').onclick = () => {
+        state.unlocked = false; $('settings-modal').classList.add('hidden');
+        $('main-app').classList.add('hidden'); renderLock(); $('lock-screen').classList.remove('hidden');
+      };
+
+      showSplash();
+    })();
+  </script>
+</body>
+</html>
